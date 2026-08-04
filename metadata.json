@@ -1,0 +1,6 @@
+{
+  "name": "UNFPA Connect",
+  "description": "Plateforme multi-événements d'engagement jeunesse, santé reproductive, VBG et ODD de l'UNFPA",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,98 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --color-olympic-blue: #006097;
+  --color-olympic-blue-light: #007abd;
+  --color-olympic-blue-bg: #e6f3fa;
+  --color-olympic-red: #ba0030;
+  --color-olympic-red-light: #df2745;
+  --color-olympic-yellow: #7e5300;
+  --color-olympic-yellow-bright: #ffba4b;
+  --color-olympic-yellow-bg: #fff8eb;
+  --color-olympic-green: #00875a;
+  --color-olympic-green-bg: #e6f7f0;
+  --color-olympic-black: #1b1b1b;
+  --color-surface: #f9f9f9;
+  --color-surface-card: #ffffff;
+  --color-outline: #707882;
+  --color-outline-variant: #bfc7d2;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #f9f9f9;
+    color: #1b1b1b;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Clean solid UNFPA blue top accent bar */
+.olympic-gradient-bar {
+  background-color: #006097;
+  height: 3px;
+  width: 100%;
+}
+
+/* Polished dot grid pattern for Mon Badge card background */
+.bg-dot-pattern {
+  background-image: radial-gradient(#006097 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Global rule to hide scrollbars completely across all elements */
+* {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+*::-webkit-scrollbar {
+  display: none;  /* Chrome, Safari, Opera */
+  width: 0;
+  height: 0;
+}
+
+/* Hide scrollbar utility */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Safe area padding for mobile PWA standalone mode */
+.safe-pb {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+/* Print CSS styling for high-quality official certificate output */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .printable-certificate,
+  .printable-certificate * {
+    visibility: visible;
+  }
+  .printable-certificate {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    border: 6px double #006097 !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 32px !important;
+    background: white !important;
+    z-index: 99999;
+  }
+  .print\:hidden {
+    display: none !important;
+  }
+}
+
