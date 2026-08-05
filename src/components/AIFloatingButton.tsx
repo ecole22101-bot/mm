@@ -16,7 +16,7 @@ export const AIFloatingButton: React.FC<AIFloatingButtonProps> = ({ onClick, isO
       onClick={onClick}
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
-      className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-40 bg-linear-to-r from-[#006097] to-[#00875a] text-white p-3 sm:px-4 sm:py-3 rounded-full shadow-lg border-2 border-white flex items-center space-x-2.5 hover:shadow-xl transition-shadow group"
+      className="fixed bottom-24 sm:bottom-6 right-4 sm:right-6 z-40 bg-linear-to-r from-[#006097] to-[#00875a] text-white p-3 sm:px-4 sm:py-3 rounded-full shadow-lg border-2 border-white flex items-center space-x-2.5 hover:shadow-xl transition-shadow group"
       aria-label="Ouvrir l'Assistant IA UNFPA"
     >
       <div className="relative">

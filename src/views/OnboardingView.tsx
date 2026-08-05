@@ -171,26 +171,44 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
 
   return (
     <div className="max-w-xl mx-auto px-3.5 sm:px-4 py-4 min-h-[92vh] flex flex-col justify-between space-y-4 no-scrollbar">
-      {/* Top Header: Brand + Step Navigation Bar */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-xl bg-linear-to-br from-[#006097] to-[#00875a] text-white flex items-center justify-center font-extrabold shadow-sm ring-2 ring-white">
-              <TreePine className="w-4.5 h-4.5 text-emerald-300" />
+      {/* Top Header: Brand + Compact Step Progress Indicator */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center space-x-2.5">
+          <div className="w-8 h-8 rounded-xl bg-linear-to-br from-[#006097] to-[#00875a] text-white flex items-center justify-center font-extrabold shadow-sm ring-2 ring-white">
+            <TreePine className="w-4.5 h-4.5 text-emerald-300" />
+          </div>
+          <div>
+            <div className="flex items-center space-x-1.5">
+              <span className="text-lg font-black text-[#006097] tracking-tight">
+                Eco<span className="text-[#1b1b1b]">Trek</span>
+              </span>
+              <span className="bg-[#ffba4b]/20 text-[#8c5200] text-[10px] font-black px-2 py-0.5 rounded-md border border-[#ffba4b]/40 uppercase tracking-wider">
+                Guide Visiteur
+              </span>
             </div>
-            <div>
-              <div className="flex items-center space-x-1.5">
-                <span className="text-lg font-black text-[#006097] tracking-tight">
-                  Eco<span className="text-[#1b1b1b]">Trek</span>
-                </span>
-                <span className="bg-[#ffba4b]/20 text-[#8c5200] text-[10px] font-black px-2 py-0.5 rounded-md border border-[#ffba4b]/40 uppercase tracking-wider">
-                  Guide Visiteur
-                </span>
-              </div>
-              <p className="text-[10px] text-[#64748b] font-bold">
-                Marche Connectée pour les ODD • UNFPA Sénégal
-              </p>
-            </div>
+            <p className="text-[10px] text-[#64748b] font-bold">
+              Marche Connectée pour les ODD • UNFPA Sénégal
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center space-x-2">
+          {/* Minimal sleek dots indicator to navigate or show progress */}
+          <div className="flex items-center space-x-1 bg-slate-100 px-2 py-1.5 rounded-full border border-slate-200">
+            {slides.map((_, idx) => (
+              <button
+                key={idx}
+                onClick={() => setCurrentSlide(idx)}
+                title={`Étape ${idx + 1}`}
+                className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                  currentSlide === idx
+                    ? 'w-5 bg-[#006097]'
+                    : currentSlide > idx
+                    ? 'w-1.5 bg-emerald-500'
+                    : 'w-1.5 bg-slate-300 hover:bg-slate-400'
+                }`}
+              />
+            ))}
           </div>
 
           <button
@@ -199,32 +217,6 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
           >
             Passer
           </button>
-        </div>
-
-        {/* Step Indicator Tabs */}
-        <div className="grid grid-cols-5 gap-1.5 p-1 bg-slate-100 rounded-2xl border border-slate-200">
-          {slides.map((s, idx) => {
-            const isActive = currentSlide === idx;
-            const isPassed = currentSlide > idx;
-            return (
-              <button
-                key={s.id}
-                onClick={() => setCurrentSlide(idx)}
-                className={`py-1.5 px-1 rounded-xl text-[10px] sm:text-[11px] font-black transition-all flex flex-col items-center justify-center cursor-pointer ${
-                  isActive
-                    ? 'bg-[#006097] text-white shadow-sm'
-                    : isPassed
-                    ? 'bg-emerald-100/70 text-emerald-800 hover:bg-emerald-100'
-                    : 'text-slate-500 hover:text-slate-800 hover:bg-slate-200/50'
-                }`}
-              >
-                <span className="leading-tight">Étape {s.stepNumber}</span>
-                <span className="text-[9px] font-medium hidden xs:inline truncate max-w-[70px]">
-                  {s.shortTitle}
-                </span>
-              </button>
-            );
-          })}
         </div>
       </div>
 

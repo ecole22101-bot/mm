@@ -94,6 +94,21 @@ export default function App() {
     }
   };
 
+  const handleTabChange = (tab: string) => {
+    setActiveTab(tab);
+    if (['dashboard', 'passport', 'challenges', 'quiz', 'resources', 'history', 'settings', 'profile', 'home'].includes(tab)) {
+      setCurrentRole('participant');
+    } else if (tab === 'volunteer') {
+      setCurrentRole('volunteer');
+    } else if (tab === 'admin') {
+      setCurrentRole('event_admin');
+    } else if (tab === 'super_admin') {
+      setCurrentRole('super_admin');
+    } else if (['visitor', 'register', 'login'].includes(tab)) {
+      setCurrentRole('visitor');
+    }
+  };
+
   const handleLogout = () => {
     setCurrentRole('visitor');
     setActiveTab('visitor');
@@ -191,7 +206,7 @@ export default function App() {
   const hideBottomNav = isFullStandalonePage || isVisitorMode;
 
   return (
-    <div className={`min-h-screen bg-[#f9f9f9] text-[#1b1b1b] flex flex-col no-scrollbar overflow-x-hidden max-w-full ${hideBottomNav ? '' : 'pb-20'}`}>
+    <div className={`min-h-screen bg-[#f9f9f9] text-[#1b1b1b] flex flex-col no-scrollbar overflow-x-hidden max-w-full ${hideBottomNav ? '' : 'pb-24'}`}>
       {/* Network Banners */}
       <OfflineBanner isOnline={isOnline} isSimulated={isSimulatedOffline} />
       <SyncStatus
@@ -206,12 +221,13 @@ export default function App() {
       {!isFullStandalonePage && (
         <Header
           xp={participant?.xp || 1450}
+          participant={participant || undefined}
           isOnline={isOnline}
           isSimulatedOffline={isSimulatedOffline}
           onToggleSimulatedOffline={toggleSimulatedOffline}
           pendingSyncCount={pendingCount}
           activeTab={activeTab}
-          onTabChange={(tab) => setActiveTab(tab)}
+          onTabChange={handleTabChange}
           currentRole={currentRole}
           onLogout={handleLogout}
           onOpenAIChat={() => setIsAIChatOpen(true)}
@@ -353,6 +369,7 @@ export default function App() {
                 }}
                 onUpdateParticipant={(updated) => setParticipant(updated)}
                 onNavigateToPassport={() => setActiveTab('passport')}
+                onLogout={handleLogout}
               />
             </PageTransition>
           ) : activeTab === 'challenges' ? (
@@ -516,7 +533,7 @@ export default function App() {
       </main>
 
       {/* Bottom Navigation (Hidden during Onboarding, Registration & Visitor Mode) */}
-      {!hideBottomNav && <BottomNav activeTab={activeTab} onTabChange={(tab) => setActiveTab(tab)} currentRole={currentRole} />}
+      {!hideBottomNav && <BottomNav activeTab={activeTab} onTabChange={handleTabChange} currentRole={currentRole} />}
 
       {/* Floating AI Assistant Trigger Button & Chatbot Modal (hidden during Onboarding) */}
       {activeTab !== 'onboarding' && (

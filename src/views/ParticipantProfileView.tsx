@@ -1,26 +1,30 @@
-import React, { useState, useRef, useEffect } from 'react';
-import QRCode from 'qrcode';
+import React, { useState } from 'react';
 import {
   User, Edit, Download, Share2, ShieldCheck, Leaf, CheckCircle2, Save, Camera,
   ZoomIn, Trophy, Flame, Sparkles, MapPin, Building, Flag, PhoneCall, Award,
-  ArrowRight, QrCode, HeartPulse, Check, RefreshCw, X
+  ArrowRight, QrCode, HeartPulse, Check, RefreshCw, X, LogOut
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ParticipantRecord } from '../offline/database';
 import { offlineService } from '../features/offline/services/offline.service';
+import { BrandedParticipantQRCode } from '../components/BrandedParticipantQRCode';
+import { BadgeQRModal } from '../components/BadgeQRModal';
 
 interface ParticipantProfileViewProps {
   participant: ParticipantRecord;
   onUpdateParticipant: (updated: ParticipantRecord) => void;
   onNavigateToPassport: () => void;
+  onLogout?: () => void;
 }
 
 export const ParticipantProfileView: React.FC<ParticipantProfileViewProps> = ({
   participant,
   onUpdateParticipant,
   onNavigateToPassport,
+  onLogout,
 }) => {
   const [isEditing, setIsEditing] = useState(false);
+  const [showQrModal, setShowQrModal] = useState(false);
   const [fullName, setFullName] = useState(participant.fullName);
   const [region, setRegion] = useState(participant.region);
   const [youthStructure, setYouthStructure] = useState(participant.youthStructure);
@@ -32,8 +36,6 @@ export const ParticipantProfileView: React.FC<ParticipantProfileViewProps> = ({
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [copySuccess, setCopySuccess] = useState(false);
 
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-
   const avatarsList = [
     'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=250&auto=format&fit=crop',
     'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=250&auto=format&fit=crop',
@@ -42,27 +44,6 @@ export const ParticipantProfileView: React.FC<ParticipantProfileViewProps> = ({
     'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=250&auto=format&fit=crop',
     'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=250&auto=format&fit=crop',
   ];
-
-  useEffect(() => {
-    if (canvasRef.current) {
-      const qrData = JSON.stringify({
-        id: participant.id,
-        code: participant.idCode,
-        name: participant.fullName,
-        region: participant.region,
-        type: 'UNFPA_PASSPORT_TOKEN',
-      });
-
-      QRCode.toCanvas(canvasRef.current, qrData, {
-        width: 150,
-        margin: 1,
-        color: {
-          dark: '#004e7c',
-          light: '#ffffff',
-        },
-      });
-    }
-  }, [participant, isEditing]);
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -310,22 +291,48 @@ export const ParticipantProfileView: React.FC<ParticipantProfileViewProps> = ({
               </h3>
             </div>
 
-            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 inline-block mx-auto shadow-inner">
-              <canvas ref={canvasRef} className="mx-auto rounded-xl" />
+            <div className="flex justify-center py-1">
+              <BrandedParticipantQRCode
+                participant={participant}
+                size={180}
+                showScanBeam={true}
+                showCenterAvatar={true}
+                onZoom={() => setShowQrModal(true)}
+              />
             </div>
 
             <p className="text-[11px] text-slate-500 font-semibold max-w-xs mx-auto">
               Chaque bénévole sur le terrain scanne ce QR Code pour valider votre présence et attribuer +150 XP instantanément.
             </p>
 
-            <button
-              onClick={onNavigateToPassport}
-              className="w-full bg-[#006097] hover:bg-[#007abd] text-white font-black py-3 rounded-2xl text-xs flex items-center justify-center space-x-2 shadow-sm transition-colors cursor-pointer"
-            >
-              <Award className="w-4 h-4 text-amber-300" />
-              <span>Ouvrir Passeport Complet & Certificat Officiel</span>
-            </button>
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <button
+                onClick={() => setShowQrModal(true)}
+                className="w-full bg-[#006097] hover:bg-[#007abd] text-white font-black py-2.5 rounded-2xl text-xs flex items-center justify-center space-x-1.5 shadow-sm transition-colors cursor-pointer"
+              >
+                <ZoomIn className="w-3.5 h-3.5 text-amber-300" />
+                <span>Agrandir</span>
+              </button>
+              <button
+                onClick={onNavigateToPassport}
+                className="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-black py-2.5 rounded-2xl text-xs flex items-center justify-center space-x-1.5 transition-colors cursor-pointer border border-slate-200"
+              >
+                <Award className="w-3.5 h-3.5 text-amber-600" />
+                <span>Passeport</span>
+              </button>
+            </div>
           </div>
+
+          {/* Badge QR Modal */}
+          <BadgeQRModal
+            isOpen={showQrModal}
+            onClose={() => setShowQrModal(false)}
+            participant={participant}
+            onNavigateToPassport={() => {
+              setShowQrModal(false);
+              onNavigateToPassport();
+            }}
+          />
 
           {/* Assistance & Numéros Verts (SSR & VBG) */}
           <div className="bg-linear-to-r from-emerald-50 to-teal-50 rounded-3xl border border-emerald-200/80 p-4 space-y-2.5">
@@ -349,6 +356,23 @@ export const ParticipantProfileView: React.FC<ParticipantProfileViewProps> = ({
               </div>
             </div>
           </div>
+
+          {/* Account Logout Button (Mobile Profile Best Practice) */}
+          {onLogout && (
+            <div className="bg-white rounded-3xl border border-slate-200 p-4 shadow-xs text-center space-y-2">
+              <div className="text-[11px] text-slate-500 font-medium">
+                Connecté avec le dossard <strong className="text-slate-800">{participant.idCode}</strong>
+              </div>
+              <button
+                type="button"
+                onClick={onLogout}
+                className="w-full bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 font-black py-3 rounded-2xl text-xs flex items-center justify-center space-x-2 transition-all cursor-pointer shadow-2xs"
+              >
+                <LogOut className="w-4 h-4 text-red-500" />
+                <span>Se Déconnecter de la Session</span>
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

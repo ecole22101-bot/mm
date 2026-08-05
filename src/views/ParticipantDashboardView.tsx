@@ -1,5 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
-import QRCode from 'qrcode';
+import React, { useState } from 'react';
 import {
   QrCode, Map, Trophy, Award, BookOpen, Clock, Bell, ArrowRight, ShieldCheck,
   Sparkles, CheckCircle2, UserCheck, Flame, Layers, Settings, ChevronRight, X,
@@ -11,6 +10,7 @@ import { ParticipantRecord, CheckpointRecord } from '../offline/database';
 import { AnimatedCounter } from '../components/motion-ui/AnimatedCounter';
 import { StaggerContainer, StaggerItem } from '../components/motion-ui/StaggerContainer';
 import { FloatingElement, PulseBeacon } from '../components/motion-ui/FloatingElement';
+import { BadgeQRModal } from '../components/BadgeQRModal';
 
 interface ParticipantDashboardViewProps {
   participant: ParticipantRecord;
@@ -26,7 +26,6 @@ export const ParticipantDashboardView: React.FC<ParticipantDashboardViewProps> =
   const [showNotificationsModal, setShowNotificationsModal] = useState(false);
   const [showQuickProfileModal, setShowQuickProfileModal] = useState(false);
   const [showQuickQrModal, setShowQuickQrModal] = useState(false);
-  const quickQrCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const completedCount = participant.completedCheckpoints?.length || 1;
   const totalCheckpoints = checkpoints.length || 17;
@@ -53,28 +52,6 @@ export const ParticipantDashboardView: React.FC<ParticipantDashboardViewProps> =
   ];
 
   const unreadCount = notificationsList.filter(n => !n.read).length;
-
-  // Render QR Code in modal
-  useEffect(() => {
-    if (showQuickQrModal && quickQrCanvasRef.current) {
-      const qrData = JSON.stringify({
-        id: participant.id,
-        code: participant.idCode,
-        name: participant.fullName,
-        region: participant.region,
-        type: 'UNFPA_PASSPORT_TOKEN',
-      });
-
-      QRCode.toCanvas(quickQrCanvasRef.current, qrData, {
-        width: 180,
-        margin: 1,
-        color: {
-          dark: '#004e7c',
-          light: '#ffffff',
-        },
-      });
-    }
-  }, [showQuickQrModal, participant]);
 
   return (
     <div className="max-w-2xl mx-auto px-3.5 sm:px-4 py-4 space-y-4 sm:space-y-5 no-scrollbar">
@@ -144,22 +121,24 @@ export const ParticipantDashboardView: React.FC<ParticipantDashboardViewProps> =
                 )}
               </motion.button>
 
-              {/* Avatar with Interactive Glow & Profile Trigger */}
+              {/* Profile Avatar Button */}
               <motion.button
-                whileHover={{ scale: 1.06 }}
-                whileTap={{ scale: 0.94 }}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
                 onClick={() => setShowQuickProfileModal(true)}
-                title="Voir mon profil"
-                className="relative cursor-pointer group"
+                title="Mon Profil & Niveau"
+                className="relative p-1 bg-white/15 hover:bg-white/25 backdrop-blur-md rounded-2xl border border-white/25 text-white transition-all cursor-pointer shadow-xs group flex items-center justify-center shrink-0"
               >
-                <img
-                  src={participant.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=250&auto=format&fit=crop'}
-                  alt={participant.fullName}
-                  className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl object-cover border-2 border-amber-300 shadow-md group-hover:ring-2 group-hover:ring-white transition-all"
-                />
-                <span className="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full border-2 border-[#005a8f] flex items-center justify-center text-[8px] font-bold text-white shadow-xs">
-                  ✓
-                </span>
+                <div className="relative shrink-0">
+                  <img
+                    src={participant.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=250&auto=format&fit=crop'}
+                    alt={participant.fullName}
+                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border-2 border-amber-300 shadow-xs group-hover:ring-2 group-hover:ring-white transition-all"
+                  />
+                  <span className="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-[#005a8f] flex items-center justify-center text-[7px] font-bold text-white shadow-xs">
+                    ✓
+                  </span>
+                </div>
               </motion.button>
             </div>
           </div>
@@ -304,103 +283,6 @@ export const ParticipantDashboardView: React.FC<ParticipantDashboardViewProps> =
         </StaggerItem>
       </StaggerContainer>
 
-      {/* 🚀 QUICK ACTION TILES */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between">
-          <h3 className="text-xs font-black text-slate-700 uppercase tracking-wider flex items-center space-x-1.5">
-            <Layers className="w-3.5 h-3.5 text-[#006097]" />
-            <span>Modules & Parcours Interactif</span>
-          </h3>
-          <button
-            onClick={() => onNavigateTab('profile')}
-            className="text-[11px] font-black text-[#006097] hover:underline flex items-center space-x-0.5"
-          >
-            <span>Mon Profil</span>
-            <ChevronRight className="w-3 h-3" />
-          </button>
-        </div>
-
-        <StaggerContainer className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
-          {/* Scan QR */}
-          <StaggerItem onClick={() => onNavigateTab('scan')}>
-            <div className="p-3.5 bg-linear-to-br from-[#006097] to-[#004e7c] text-white rounded-2xl shadow-sm text-left space-y-2 hover:opacity-95 transition-all group cursor-pointer h-full border border-sky-600/30">
-              <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
-                <QrCode className="w-5 h-5 text-white group-hover:scale-110 transition-transform" />
-              </div>
-              <div>
-                <h4 className="text-xs font-black">Scanner Balise</h4>
-                <p className="text-[10px] text-white/80">Scan QR Checkpoint</p>
-              </div>
-            </div>
-          </StaggerItem>
-
-          {/* Ma Randonnée */}
-          <StaggerItem onClick={() => onNavigateTab('map')}>
-            <div className="p-3.5 bg-white border border-slate-200/90 text-[#1b1b1b] rounded-2xl shadow-xs text-left space-y-2 hover:border-[#006097] transition-all group cursor-pointer h-full">
-              <div className="w-9 h-9 rounded-xl bg-[#e6f3fa] text-[#006097] flex items-center justify-center">
-                <Map className="w-5 h-5 group-hover:scale-110 transition-transform" />
-              </div>
-              <div>
-                <h4 className="text-xs font-black">Carte Parcours</h4>
-                <p className="text-[10px] text-slate-500">GPS & 17 étapes ODD</p>
-              </div>
-            </div>
-          </StaggerItem>
-
-          {/* Olympiades Quiz */}
-          <StaggerItem onClick={() => onNavigateTab('quiz')}>
-            <div className="p-3.5 bg-white border border-slate-200/90 text-[#1b1b1b] rounded-2xl shadow-xs text-left space-y-2 hover:border-[#00875a] transition-all group cursor-pointer h-full">
-              <div className="w-9 h-9 rounded-xl bg-[#e6f7f0] text-[#00875a] flex items-center justify-center">
-                <Sparkles className="w-5 h-5 group-hover:scale-110 transition-transform" />
-              </div>
-              <div>
-                <h4 className="text-xs font-black">Olympiades Quiz</h4>
-                <p className="text-[10px] text-slate-500">Santé, SSR & ODD</p>
-              </div>
-            </div>
-          </StaggerItem>
-
-          {/* Passeport Digital */}
-          <StaggerItem onClick={() => onNavigateTab('passport')}>
-            <div className="p-3.5 bg-white border border-slate-200/90 text-[#1b1b1b] rounded-2xl shadow-xs text-left space-y-2 hover:border-[#ba0030] transition-all group cursor-pointer h-full">
-              <div className="w-9 h-9 rounded-xl bg-[#fff3f5] text-[#ba0030] flex items-center justify-center">
-                <UserCheck className="w-5 h-5 group-hover:scale-110 transition-transform" />
-              </div>
-              <div>
-                <h4 className="text-xs font-black">Passeport Digital</h4>
-                <p className="text-[10px] text-slate-500">Badge & Certificat</p>
-              </div>
-            </div>
-          </StaggerItem>
-
-          {/* Mes Défis */}
-          <StaggerItem onClick={() => onNavigateTab('challenges')}>
-            <div className="p-3.5 bg-white border border-slate-200/90 text-[#1b1b1b] rounded-2xl shadow-xs text-left space-y-2 hover:border-[#ffba4b] transition-all group cursor-pointer h-full">
-              <div className="w-9 h-9 rounded-xl bg-[#fff8eb] text-[#ffba4b] flex items-center justify-center">
-                <Award className="w-5 h-5 group-hover:scale-110 transition-transform" />
-              </div>
-              <div>
-                <h4 className="text-xs font-black">Mes Défis</h4>
-                <p className="text-[10px] text-slate-500">Missions & Badges</p>
-              </div>
-            </div>
-          </StaggerItem>
-
-          {/* Ressources */}
-          <StaggerItem onClick={() => onNavigateTab('resources')}>
-            <div className="p-3.5 bg-white border border-slate-200/90 text-[#1b1b1b] rounded-2xl shadow-xs text-left space-y-2 hover:border-[#006097] transition-all group cursor-pointer h-full">
-              <div className="w-9 h-9 rounded-xl bg-[#e6f3fa] text-[#006097] flex items-center justify-center">
-                <BookOpen className="w-5 h-5 group-hover:scale-110 transition-transform" />
-              </div>
-              <div>
-                <h4 className="text-xs font-black">Ressources</h4>
-                <p className="text-[10px] text-slate-500">Fiches SR & Numéros</p>
-              </div>
-            </div>
-          </StaggerItem>
-        </StaggerContainer>
-      </div>
-
       {/* 📱 QUICK PROFILE MODAL */}
       <AnimatePresence>
         {showQuickProfileModal && (
@@ -487,60 +369,16 @@ export const ParticipantDashboardView: React.FC<ParticipantDashboardViewProps> =
         )}
       </AnimatePresence>
 
-      {/* 🏷️ QUICK QR CODE MODAL */}
-      <AnimatePresence>
-        {showQuickQrModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
-          >
-            <motion.div
-              initial={{ scale: 0.92, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.92, opacity: 0, y: 20 }}
-              transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-              className="bg-white rounded-3xl max-w-sm w-full p-5 space-y-4 shadow-2xl border border-slate-200 text-center relative"
-            >
-              <button
-                onClick={() => setShowQuickQrModal(false)}
-                className="absolute top-4 right-4 p-1.5 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-
-              <div className="space-y-1 pt-1">
-                <span className="bg-[#00875a]/15 text-[#00875a] text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider border border-[#00875a]/30 inline-block">
-                  Badge Émargement Officiel
-                </span>
-                <h3 className="text-base font-black text-slate-900">{participant.fullName}</h3>
-                <p className="text-xs font-mono font-bold text-[#006097]">{participant.idCode}</p>
-              </div>
-
-              {/* QR Canvas */}
-              <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 inline-block mx-auto shadow-inner">
-                <canvas ref={quickQrCanvasRef} className="mx-auto rounded-xl" />
-              </div>
-
-              <p className="text-[11px] text-slate-500 font-semibold leading-relaxed">
-                Présentez ce QR Code aux bénévoles des 17 checkpoints et stands pour enregistrer votre passage.
-              </p>
-
-              <button
-                onClick={() => {
-                  setShowQuickQrModal(false);
-                  onNavigateTab('passport');
-                }}
-                className="w-full bg-[#006097] hover:bg-[#007abd] text-white font-black py-2.5 rounded-2xl text-xs flex items-center justify-center space-x-1.5 shadow-sm transition-colors cursor-pointer"
-              >
-                <Award className="w-3.5 h-3.5 text-amber-300" />
-                <span>Ouvrir Passeport Complet</span>
-              </button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* 🏷️ PERSONALIZED BADGE QR CODE MODAL */}
+      <BadgeQRModal
+        isOpen={showQuickQrModal}
+        onClose={() => setShowQuickQrModal(false)}
+        participant={participant}
+        onNavigateToPassport={() => {
+          setShowQuickQrModal(false);
+          onNavigateTab('passport');
+        }}
+      />
 
       {/* 🔔 NOTIFICATIONS MODAL */}
       <AnimatePresence>

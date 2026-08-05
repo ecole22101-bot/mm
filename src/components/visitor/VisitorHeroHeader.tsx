@@ -5,9 +5,7 @@ import {
   ArrowRight,
   LogIn,
   UserPlus,
-  Sparkles,
-  ShieldCheck,
-  Eye
+  Sparkles
 } from 'lucide-react';
 
 interface VisitorHeroHeaderProps {
@@ -108,38 +106,11 @@ export const VisitorHeroHeader: React.FC<VisitorHeroHeaderProps> = ({
           {/* Top Badges */}
           <div className="flex flex-wrap items-center gap-2">
             
-            {/* Mode Visiteur Public Pill */}
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className="inline-flex items-center space-x-1.5 bg-linear-to-r from-[#00875a] to-[#00a870] text-white text-[10px] sm:text-[11px] font-black px-3 py-1 rounded-full uppercase tracking-wider shadow-md border border-emerald-300/30"
-            >
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
-              </span>
-              <Eye className="w-3 h-3 ml-0.5" />
-              <span>Mode Visiteur Public</span>
-            </motion.div>
-
             {/* UNFPA Senegal Pill */}
             <div className="inline-flex items-center space-x-1.5 bg-white/15 backdrop-blur-md text-white text-[10px] sm:text-[11px] font-extrabold px-3 py-1 rounded-full border border-white/25 shadow-xs">
               <Globe className="w-3 h-3 text-[#ffba4b]" />
               <span>UNFPA Sénégal</span>
             </div>
-
-            {/* Guide & Onboarding Interactive Badge */}
-            {onNavigateToOnboarding && (
-              <motion.button
-                whileHover={{ scale: 1.05, y: -1 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={onNavigateToOnboarding}
-                className="inline-flex items-center space-x-1.5 bg-[#ffba4b]/20 hover:bg-[#ffba4b]/30 text-[#ffba4b] text-[10px] sm:text-[11px] font-black px-3 py-1 rounded-full uppercase tracking-wider border border-[#ffba4b]/40 shadow-xs cursor-pointer transition-colors"
-              >
-                <Sparkles className="w-3 h-3 text-[#ffba4b]" />
-                <span>Guide / Onboarding</span>
-              </motion.button>
-            )}
           </div>
 
           {/* Main Title with Sparkle Icon */}

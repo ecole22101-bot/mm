@@ -1,5 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
-import QRCode from 'qrcode';
+import React, { useRef, useState } from 'react';
 import {
   Award, Download, Share2, CheckCircle2, ShieldCheck, QrCode, Sparkles,
   MapPin, Trophy, User, Calendar, FileText, Check, ExternalLink, RefreshCw, ZoomIn, Printer,
@@ -9,6 +8,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import { ParticipantRecord, CheckpointRecord } from '../offline/database';
 import { AnimatedCounter } from '../components/motion-ui/AnimatedCounter';
 import { StaggerContainer, StaggerItem } from '../components/motion-ui/StaggerContainer';
+import { BrandedParticipantQRCode } from '../components/BrandedParticipantQRCode';
+import { BadgeQRModal } from '../components/BadgeQRModal';
 
 interface DigitalPassportViewProps {
   participant: ParticipantRecord;
@@ -25,8 +26,6 @@ export const DigitalPassportView: React.FC<DigitalPassportViewProps> = ({
   onNavigateToQuiz,
   onNavigateToMap,
 }) => {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const certCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const [showQrModal, setShowQrModal] = useState(false);
   const [showCertificate, setShowCertificate] = useState(false);
   const [downloadMsg, setDownloadMsg] = useState('');
@@ -38,38 +37,8 @@ export const DigitalPassportView: React.FC<DigitalPassportViewProps> = ({
   const teamName = participant.teamName || 'Équipe Dakar Jeunes';
   const clubName = participant.clubName || 'Club ODD Sénégal';
 
-  // Render main badge QR code
-  useEffect(() => {
-    if (canvasRef.current) {
-      const qrData = JSON.stringify({
-        id: participant.id,
-        code: participant.idCode,
-        name: participant.fullName,
-        region: participant.region,
-        type: 'UNFPA_PASSPORT_TOKEN',
-      });
-
-      QRCode.toCanvas(canvasRef.current, qrData, {
-        width: 170,
-        margin: 1,
-        color: {
-          dark: '#006097',
-          light: '#ffffff',
-        },
-      });
-    }
-  }, [participant]);
-
-  // Download Badge as PNG
   const handleDownloadBadge = () => {
-    if (!canvasRef.current) return;
-    const url = canvasRef.current.toDataURL('image/png');
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `Passeport_UNFPA_${participant.idCode}.png`;
-    a.click();
-    setDownloadMsg('Passeport téléchargé avec succès !');
-    setTimeout(() => setDownloadMsg(''), 3000);
+    setShowQrModal(true);
   };
 
   // Share Badge
@@ -219,43 +188,46 @@ export const DigitalPassportView: React.FC<DigitalPassportViewProps> = ({
         <hr className="border-[#e2e2e2]" />
 
         {/* QR Code Section */}
-        <div className="bg-[#f4f8fa] p-4 rounded-2xl border border-[#e2e2e2] text-center space-y-2">
-          <p className="text-[10px] font-black text-[#006097] uppercase tracking-widest flex items-center justify-center space-x-1">
-            <QrCode className="w-3 h-3" />
-            <span>QR CODE D'ÉMARGEMENT & ACCÈS</span>
-          </p>
+        <div className="bg-linear-to-b from-[#f0f7fb] to-[#e6f3fa] p-4 rounded-2xl border border-sky-200/70 text-center space-y-2.5">
+          <div className="flex items-center justify-between px-1">
+            <span className="text-[10px] font-black text-[#006097] uppercase tracking-widest flex items-center space-x-1">
+              <QrCode className="w-3.5 h-3.5" />
+              <span>BADGE OFFICIEL D'ÉMARGEMENT</span>
+            </span>
+            <span className="text-[9px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full border border-emerald-200">
+              HD Auto-Scan
+            </span>
+          </div>
 
-          <motion.div
-            whileHover={{ scale: 1.02 }}
-            className="inline-block bg-white p-3 rounded-xl border border-[#e2e2e2] shadow-xs relative group cursor-pointer"
-            onClick={() => setShowQrModal(true)}
-          >
-            <canvas ref={canvasRef} className="mx-auto rounded-lg" />
-            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-xl flex items-center justify-center text-white text-xs font-bold space-x-1 backdrop-blur-[1px]">
-              <ZoomIn className="w-4 h-4" />
-              <span>Agrandir</span>
-            </div>
-          </motion.div>
+          <div className="flex justify-center py-1">
+            <BrandedParticipantQRCode
+              participant={participant}
+              size={180}
+              showScanBeam={true}
+              showCenterAvatar={true}
+              onZoom={() => setShowQrModal(true)}
+            />
+          </div>
 
-          <p className="text-[10px] font-semibold text-[#707882]">
-            Présentez ce QR Code aux organisateurs pour valider votre présence.
+          <p className="text-[11px] font-semibold text-slate-600">
+            Scannable aux 17 checkpoints et stands partenaires.
           </p>
 
           <div className="flex items-center justify-center gap-2 pt-1">
             <motion.button
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.96 }}
-              onClick={handleDownloadBadge}
-              className="bg-[#006097] text-white text-xs font-extrabold px-3.5 py-1.5 rounded-xl hover:bg-[#007abd] transition-all flex items-center space-x-1.5 shadow-xs"
+              onClick={() => setShowQrModal(true)}
+              className="bg-[#006097] text-white text-xs font-extrabold px-3.5 py-1.5 rounded-xl hover:bg-[#007abd] transition-all flex items-center space-x-1.5 shadow-xs cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5" />
-              <span>Télécharger</span>
+              <ZoomIn className="w-3.5 h-3.5 text-amber-300" />
+              <span>Agrandir / Plein Écran</span>
             </motion.button>
             <motion.button
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.96 }}
               onClick={handleShareBadge}
-              className="bg-white border border-[#006097] text-[#006097] text-xs font-extrabold px-3 py-1.5 rounded-xl hover:bg-[#e6f3fa] transition-all flex items-center space-x-1.5"
+              className="bg-white border border-[#006097] text-[#006097] text-xs font-extrabold px-3 py-1.5 rounded-xl hover:bg-[#e6f3fa] transition-all flex items-center space-x-1.5 cursor-pointer"
             >
               <Share2 className="w-3.5 h-3.5" />
               <span>Partager</span>
@@ -403,40 +375,12 @@ export const DigitalPassportView: React.FC<DigitalPassportViewProps> = ({
         </motion.button>
       </motion.div>
 
-      {/* QR Code Zoom Modal */}
-      <AnimatePresence>
-        {showQrModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
-          >
-            <motion.div
-              initial={{ scale: 0.9, y: 20 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 20 }}
-              className="bg-white rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl"
-            >
-              <h3 className="text-base font-black text-[#1b1b1b]">Badge QR Code Grand Format</h3>
-              <p className="text-xs text-[#404851]">{participant.fullName} • {participant.idCode}</p>
-
-              <div className="bg-white p-4 rounded-2xl border-2 border-[#006097] inline-block shadow-md">
-                <canvas ref={canvasRef} className="mx-auto" />
-              </div>
-
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => setShowQrModal(false)}
-                className="w-full bg-[#006097] text-white font-extrabold py-2.5 rounded-2xl text-xs"
-              >
-                Fermer
-              </motion.button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Interactive Personalized Badge QR Code Modal */}
+      <BadgeQRModal
+        isOpen={showQrModal}
+        onClose={() => setShowQrModal(false)}
+        participant={participant}
+      />
 
       {/* Printable Certificate Modal */}
       <AnimatePresence>
